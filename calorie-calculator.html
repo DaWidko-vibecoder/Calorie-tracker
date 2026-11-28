@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор калорій</title>
+<style>
+:root{--bg:#06100b;--card:#0c1b13;--card2:#12271b;--line:#1d3a2a;--tx:#dfeae2;--mut:#7fa790;--ok:#3fa56f;--warn:#c9a23c;--bad:#c4554d;--acc:#1d7a4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 120px;min-width:0}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input,select,button{font:inherit;color:var(--tx);border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:12px;width:100%;min-height:46px}
+input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+button{cursor:pointer;background:var(--acc);border:0;font-weight:600;width:auto}
+button.sec{background:var(--card2);border:1px solid var(--line);font-weight:500}
+button.dng{background:var(--bad)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button.full{width:100%}
+.bar{position:relative;height:22px;background:var(--card2);border-radius:11px;overflow:hidden;margin:10px 0 6px}
+.fill{height:100%;width:0;border-radius:11px;transition:width .3s,background .3s}
+.mark{position:absolute;top:0;bottom:0;width:2px;background:#fff8}
+.big{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big b{font-size:30px}
+.status{font-weight:600}
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.macros div{background:var(--card2);border-radius:10px;padding:10px;text-align:center}
+.macros b{display:block;font-size:18px}
+.macros span{font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--card2);border:1px solid var(--line);font-weight:500}
+.tabs button.on{background:var(--acc);border-color:var(--acc);font-weight:600}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{min-width:0}
+.item .t b{display:block;overflow-wrap:anywhere}
+.item small{color:var(--mut)}
+.acts{display:flex;gap:6px;flex-shrink:0}
+.res{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.res div{padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.res div:first-child{border-top:0}
+.res div:hover,.res div.sel{background:var(--card2)}
+.res small{color:var(--mut)}
+.prev{background:var(--card2);border-radius:10px;padding:10px;margin:10px 0;min-height:44px;color:var(--mut)}
+.day{display:flex;gap:8px;align-items:center}
+.day input{flex:1}
+details summary{cursor:pointer;padding:6px 0;color:var(--acc);font-weight:600}
+.hide{display:none}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--tx);font-size:15px}
+.chk input{width:22px;min-height:22px;padding:0}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#modal.on{display:flex}
+#modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;width:100%;max-width:380px}
+#modal .btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.empty{color:var(--mut);padding:8px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
+.chip{flex-shrink:0;white-space:nowrap;min-height:34px;padding:4px 12px;font-size:14px;background:var(--card2);border:1px solid var(--line);font-weight:500;border-radius:999px}
+.chip.on{background:var(--acc);border-color:var(--acc);font-weight:600}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pers{display:flex;gap:6px;margin-bottom:12px}
+.pers button{flex:1;background:var(--card2);border:1px solid var(--line);font-weight:500}
+.pers button.on{background:var(--acc);border-color:var(--acc);font-weight:600}
+.ind{border:1px solid var(--line);border-left-width:6px;border-radius:10px;padding:12px;background:var(--card2)}
+.ind b{font-size:18px}
+.ind p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.chart{position:relative;height:160px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--line)}
+.col{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0}
+.bar2{width:100%;border-radius:3px 3px 0 0}
+.ln{position:absolute;left:0;right:0;border-top:1px dashed}
+.lbl{display:flex;gap:3px;font-size:11px;color:var(--mut);margin-top:4px}
+.lbl span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.gin{width:88px;min-height:38px;padding:6px 8px;text-align:right}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tabs{flex-wrap:wrap}
+.tabs button{flex:1 1 auto;padding:10px 8px}
+textarea{font:inherit;color:var(--tx);border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:12px;width:100%;resize:vertical}
+textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.over{border-color:var(--acc);background:var(--card2)}
+.drop img{max-width:100%;max-height:260px;border-radius:10px;margin-top:10px}
+.steps{margin:8px 0;padding-left:20px;color:var(--tx)}
+.steps li{margin-bottom:6px}
+
+/* ---- layout ---- */
+.wrap{max-width:1560px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'prog' 'macros' 'main' 'hist' 'fav'}
+.wrap>.card{margin:0}
+.c-head{grid-area:head;margin:2px 0 0}
+.c-prog{grid-area:prog}.c-macros{grid-area:macros}.c-main{grid-area:main;min-width:0}.c-hist{grid-area:hist}.c-fav{grid-area:fav}
+@media(min-width:769px){
+  .wrap{padding:18px 22px;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);grid-template-areas:'head head' 'main prog' 'main macros' 'main hist' 'main fav';grid-template-rows:auto auto auto auto 1fr;align-items:start}
+  .c-hist #log{max-height:46vh;overflow:auto;padding-right:4px}
+  #res{max-height:320px}
+  .c-macros .macros span{font-size:11px}
+}
+@media(min-width:1500px){
+  #tab-dishes:not(.hide),#tab-photo:not(.hide),#tab-stats:not(.hide),#tab-data:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  #tab-dishes>.card,#tab-photo>.card,#tab-stats>.card,#tab-data>.card{margin:0}
+}
+
+/* ---- look ---- */
+body{background:radial-gradient(1100px 520px at 85% -8%,#123221 0,transparent 70%),radial-gradient(800px 480px at -8% 108%,#0d2519 0,transparent 70%),radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/22px 22px,var(--bg);background-attachment:fixed;font-variant-numeric:tabular-nums}
+.card{background:linear-gradient(160deg,#112419 0%,#0b1912 100%);box-shadow:0 6px 22px #00000055,inset 0 1px 0 #ffffff0d;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:#2a5a40;box-shadow:0 8px 26px #0000066,0 0 0 1px #1d7a4b33}
+h1{font-size:26px;letter-spacing:.2px;background:linear-gradient(90deg,#e6f3ea,#6fcf9b);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+h2{display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:.3px}
+h2::before{content:'';width:4px;height:16px;border-radius:2px;background:linear-gradient(#58c48a,#1d7a4b)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #2fa86a40}
+button{transition:filter .15s,transform .1s,box-shadow .2s}
+button:hover{filter:brightness(1.12)}
+button:active{transform:scale(.97)}
+button:not(.sec):not(.dng):not(.chip){background-image:linear-gradient(180deg,#ffffff22,#00000022);box-shadow:0 2px 10px #0006}
+.tabs button.on,.pers button.on,.chip.on{box-shadow:0 0 16px #1d7a4b88}
+.bar{height:24px;box-shadow:inset 0 2px 6px #0008}
+.fill{position:relative;box-shadow:0 0 14px #ffffff14}
+.fill::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#ffffff33,#0000 55%)}
+#eaten{font-size:40px;line-height:1;display:inline-block}
+.status{padding:4px 12px;border-radius:999px;border:1px solid currentColor;background:#ffffff0a;font-size:14px}
+.zones{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.bd{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--mut)}
+.bd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.macros div{background:linear-gradient(180deg,#16301f,#102217);border:1px solid var(--line)}
+.macros b{font-size:20px}
+.item{transition:background .2s}
+.item:hover{background:#ffffff06}
+.item.new{animation:pop .5s ease}
+.pulse{animation:pulse .4s}
+.favs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.fav{display:grid;gap:2px;text-align:left;min-width:0;background:var(--card2);border:1px solid var(--line);font-weight:500;padding:10px}
+.fav b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.fav small{color:var(--mut)}
+.qa{display:flex;gap:6px;flex-wrap:wrap}
+#tab-add,#tab-dishes,#tab-photo,#tab-stats,#tab-data{animation:fade .28s ease}
+@keyframes pop{0%{background:#2fa86a55;transform:translateX(-6px);opacity:0}100%{background:transparent;transform:none;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.macros{grid-template-columns:repeat(2,1fr)}.big b{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Калькулятор калорій</h1>
+
+<div class="card">
+  <div class="row">
+    <div><label>Денна ціль, ккал</label><input id="goal" type="number" inputmode="numeric" min="0"></div>
+    <div><label>Буфер, ккал</label><input id="buf" type="number" inputmode="numeric" min="0"></div>
+  </div>
+  <div class="bar"><div class="fill" id="fill"></div><div class="mark" id="mark"></div></div>
+  <div class="big"><div><b id="eaten">0</b> ккал з’їдено</div><div class="status" id="status"></div></div>
+  <div id="left" style="color:var(--mut);margin-top:4px"></div>
+</div>
+
+<div class="card">
+  <div class="macros">
+    <div><b id="mp">0</b><span>Білки, г</span></div>
+    <div><b id="mf">0</b><span>Жири, г</span></div>
+    <div><b id="mc">0</b><span>Вуглеводи, г</span></div>
+    <div><b id="mw">0</b><span>Вага, г</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="on" data-tab="add">Додати їжу</button>
+  <button data-tab="dishes">Мої страви</button>
+  <button data-tab="photo">Фото</button>
+  <button data-tab="stats">Аналітика</button>
+  <button data-tab="data">Дані</button>
+</div>
+
+<div id="tab-add">
+  <div class="card">
+    <h2>Швидке додавання</h2>
+    <label>Пошук продукту або страви</label>
+    <input id="q" type="search" placeholder="Наприклад: курка, рис, шоколад" autocomplete="off">
+    <div class="chips" id="cats"></div>
+    <div class="res" id="res"></div>
+    <div class="row">
+      <div><label>Вага порції, г</label><input id="gr" type="number" inputmode="decimal" min="0" placeholder="178"></div>
+      <div style="display:flex;align-items:flex-end"><button class="full" id="addBtn">Додати в день</button></div>
+    </div>
+    <div class="quick"><button class="sec sm" data-g="50">50 г</button><button class="sec sm" data-g="100">100 г</button><button class="sec sm" data-g="150">150 г</button><button class="sec sm" data-g="200">200 г</button></div>
+    <div class="prev" id="prev">Обери позицію зі списку і введи вагу.</div>
+    <details id="eDet">
+      <summary>Редагувати КБЖУ вибраного</summary>
+      <div id="eMsg" class="empty">Спочатку обери позицію зі списку.</div>
+      <div id="eForm" class="hide">
+        <div class="row"><div style="flex:2 1 160px"><label>Назва</label><input id="eN" type="text"></div><div><label>Категорія</label><select id="eCat"></select></div></div>
+        <div class="row" style="margin-top:10px">
+          <div><label>Ккал / 100 г</label><input id="eK" type="number" inputmode="decimal" min="0"></div>
+          <div><label>Білки / 100 г</label><input id="eP" type="number" inputmode="decimal" min="0"></div>
+          <div><label>Жири / 100 г</label><input id="eF" type="number" inputmode="decimal" min="0"></div>
+          <div><label>Вуглев. / 100 г</label><input id="eC" type="number" inputmode="decimal" min="0"></div>
+        </div>
+        <button class="full" id="eSave" style="margin-top:10px">Зберегти зміни</button>
+      </div>
+    </details>
+    <details>
+      <summary>Власна позиція вручну</summary>
+      <div class="row">
+        <div><label>Назва</label><input id="cn" type="text"></div>
+        <div><label>Вага, г</label><input id="cg" type="number" inputmode="decimal" min="0"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>Ккал / 100 г</label><input id="ck" type="number" inputmode="decimal" min="0"></div>
+        <div><label>Білки / 100 г</label><input id="cp" type="number" inputmode="decimal" min="0"></div>
+        <div><label>Жири / 100 г</label><input id="cf" type="number" inputmode="decimal" min="0"></div>
+        <div><label>Вуглев. / 100 г</label><input id="cc" type="number" inputmode="decimal" min="0"></div>
+      </div>
+      <label class="chk" style="margin-bottom:0"><button class="sec full" id="cCopy" type="button">Скопіювати вибрану позицію в цю форму</button></label>
+      <label class="chk"><input type="checkbox" id="csave" checked> Зберегти в мою базу продуктів</label>
+      <button class="full" id="customBtn">Додати власну позицію</button>
+    </details>
+  </div>
+</div>
+
+<div id="tab-dishes" class="hide">
+  <div class="card">
+    <h2 id="dishTitle">Нова страва</h2>
+    <label>Назва страви</label>
+    <input id="dn" type="text" placeholder="Домашня шаурма">
+    <div class="row" style="margin-top:10px">
+      <div style="flex:2 1 180px"><label>Інгредієнт</label><select id="di"></select></div>
+      <div><label>Вага, г</label><input id="dg" type="number" inputmode="decimal" min="0"></div>
+      <div style="display:flex;align-items:flex-end"><button class="sec full" id="dAdd">+ Інгредієнт</button></div>
+    </div>
+    <div id="dIngs" style="margin-top:10px"></div>
+    <div class="prev" id="dSum">Додай інгредієнти.</div>
+    <div class="row">
+      <button class="full" id="dSave">Зберегти страву</button>
+      <button class="full" id="dAddDay">Зберегти й додати в день</button>
+      <button class="sec full" id="dReset">Очистити форму</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Збережені страви</h2>
+    <div id="dList"></div>
+  </div>
+</div>
+
+<div id="tab-photo" class="hide">
+  <div class="card">
+    <h2>Аналіз страви по фото</h2>
+    <div class="drop" id="drop"><div id="aiDropTxt">Натисни, щоб вибрати фото, або перетягни його сюди</div><img id="aiPrev" class="hide" alt="Фото страви"></div>
+    <input type="file" id="aiFile" accept="image/*" class="hide">
+    <label style="margin-top:10px">Коментар (склад, приготування, вага в грамах)</label>
+    <textarea id="aiNote" rows="3" placeholder="Наприклад: плов зі свининою, порція приблизно 350 г"></textarea>
+    <button class="full" id="aiBtn" style="margin-top:10px">Проаналізувати</button>
+    <div class="prev" id="aiSt">Обери фото й натисни «Проаналізувати».</div>
+    <details>
+      <summary>Налаштування API (Gemini)</summary>
+      <label>API-ключ</label>
+      <div style="display:flex;gap:8px"><input id="aiKey" type="password" autocomplete="off" placeholder="Встав ключ Gemini API"><button class="sec" id="aiShow" type="button">Показати</button></div>
+      <label style="margin-top:10px">Модель</label>
+      <input id="aiModel" type="text">
+      <p style="color:var(--mut);font-size:14px">Ключ зберігається тільки в цьому браузері і не потрапляє в експорт JSON. Ключ можна створити безкоштовно в Google AI Studio. Фото відправляється в Google лише при натисканні «Проаналізувати».</p>
+      <button class="dng sm" id="aiClear" type="button">Видалити ключ</button>
+    </details>
+  </div>
+
+  <div class="card hide" id="aiRes">
+    <h2>Результат</h2>
+    <div class="prev" id="rDesc" style="margin-top:0"></div>
+    <div class="row">
+      <div style="flex:2 1 180px"><label>Назва</label><input id="rN" type="text"></div>
+      <div><label>Вага порції, г</label><input id="rG" type="number" inputmode="decimal" min="0"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Ккал / 100 г</label><input id="rK" type="number" inputmode="decimal" min="0"></div>
+      <div><label>Білки / 100 г</label><input id="rP" type="number" inputmode="decimal" min="0"></div>
+      <div><label>Жири / 100 г</label><input id="rF" type="number" inputmode="decimal" min="0"></div>
+      <div><label>Вуглев. / 100 г</label><input id="rC" type="number" inputmode="decimal" min="0"></div>
+    </div>
+    <div class="prev" id="rPort">Введи вагу і КБЖУ.</div>
+    <p style="color:var(--mut);font-size:14px;margin:0 0 10px">Увага: це орієнтовна оцінка. По фото похибка може бути великою (вага, олія, соуси, склад всередині), тому перевір цифри та виправ їх при потребі.</p>
+    <label class="chk"><input type="checkbox" id="rSave"> Зберегти в мою базу продуктів</label>
+    <div class="row">
+      <button class="full" id="rAdd">Додати в день</button>
+      <button class="sec full" id="rForm">Підставити у форму додавання</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <details id="aiFb">
+      <summary>Резервний режим без API-ключа</summary>
+      <ol class="steps">
+        <li>Відкрий будь-який ШІ, що розуміє фото (Gemini, ChatGPT, Claude).</li>
+        <li>Завантаж фото страви і встав промпт нижче (кнопка копіювання). Коментар з поля вище вже враховано.</li>
+        <li>Скопіюй відповідь і встав її в поле нижче, натисни «Розібрати». Або заповни цифри вручну.</li>
+      </ol>
+      <label>Промпт для зовнішнього ШІ</label>
+      <textarea id="aiPromptTxt" rows="6" readonly></textarea>
+      <button class="sec full" id="aiCopy" type="button" style="margin-top:8px">Копіювати промпт</button>
+      <label style="margin-top:12px">Відповідь ШІ (JSON)</label>
+      <textarea id="aiPaste" rows="4" placeholder='{"name":"...","weight_g":300,"kcal_100":150,"p_100":8,"f_100":6,"c_100":15}'></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="full" id="aiParse" type="button">Розібрати відповідь</button>
+        <button class="sec full" id="aiManual" type="button">Заповнити вручну</button>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div id="tab-stats" class="hide">
+  <div class="card">
+    <div class="pers" id="per"><button data-p="7" class="on">Тиждень</button><button data-p="30">Місяць</button></div>
+    <div id="stInd"></div>
+    <div class="macros" id="stSum" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h2>Калорії по днях</h2>
+    <div id="stChart"></div>
+    <small style="color:var(--mut)">Пунктир: ціль (зелений) і межа буферу (жовтий). Дні без записів не враховуються в середніх.</small>
+  </div>
+</div>
+
+<div id="tab-data" class="hide">
+  <div class="card">
+    <h2>Резервна копія</h2>
+    <div class="row">
+      <button class="full" id="exp">Експорт JSON</button>
+      <button class="sec full" id="impBtn">Імпорт JSON</button>
+    </div>
+    <input type="file" id="impFile" accept="application/json,.json" class="hide">
+    <p style="color:var(--mut);font-size:14px;margin-bottom:0">Дані зберігаються в браузері. Роби експорт час від часу, щоб не втратити їх.</p>
+  </div>
+  <div class="card">
+    <h2>Мої продукти</h2>
+    <div id="fList"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Історія дня</h2>
+  <div class="day">
+    <button class="sec sm" id="prevD">‹</button>
+    <input type="date" id="date">
+    <button class="sec sm" id="nextD">›</button>
+    <button class="sec sm" id="today">Сьогодні</button>
+  </div>
+  <div style="margin-top:10px"><label>Примітка до дня</label><input id="note" type="text" maxlength="80" placeholder="Наприклад: свято, тренування"><div class="quick" id="tags"></div></div>
+  <div id="log" style="margin-top:10px"></div>
+  <button class="dng sm" id="clearDay" style="margin-top:10px">Очистити день</button>
+  <details style="margin-top:10px"><summary>Останні 7 днів</summary><div id="recentList"></div></details>
+</div>
+</div>
+
+<div id="modal"><div class="box"><b id="mt"></b><div id="mb" style="margin-top:10px"></div><div class="btns"><button class="sec sm" id="mno">Скасувати</button><button class="sm" id="myes">Ок</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='kcal_app_v1';
+var BASE=[
+['Куряча грудка варена',165,31,3.6,0],['Куряче стегно без шкіри',180,20,11,0],['Яловичина варена',250,26,15,0],['Свинина пісна',242,27,14,0],
+['Сосиска варена',266,11,24,1.6],['Лосось',208,20,13,0],['Тунець консервований',128,28,1,0],['Яйце куряче',155,13,11,1.1],
+['Рис варений',130,2.7,0.3,28],['Гречка варена',110,4,1.1,21],['Макарони варені',158,5.8,0.9,31],['Картопля варена',82,2,0.4,17],
+['Вівсянка на воді',88,3,1.7,15],['Хліб білий',265,9,3.2,49],['Лаваш',275,9,1.2,56],['Сир кисломолочний 5%',121,17,5,1.8],
+['Сир твердий',350,25,27,0],['Молоко 2.5%',52,2.9,2.5,4.7],['Кефір 1%',40,3,1,4],['Йогурт грецький',97,9,5,4],
+['Огірок',15,0.8,0.1,3],['Помідор',20,0.9,0.2,4],['Капуста свіжа',27,1.8,0.1,4.7],['Морква',35,1.3,0.1,7],
+['Яблуко',52,0.3,0.2,14],['Банан',96,1.5,0.5,21],['Майонез',620,2.5,67,2.6],['Кетчуп',100,1.8,0.1,22],
+['Сметана 20%',206,2.8,20,3.2],['Олія соняшникова',899,0,99.9,0],['Масло вершкове',748,0.5,82,0.8],['Кока-кола',42,0,0,10.6],
+['Чіпси',520,6,32,50],['Шоколад молочний',535,7,30,57]
+];
+var EXTRA=[
+['Шоколад молочний Roshen',545,6.5,31,57,5],['Шоколад чорний 70%',560,7,38,35,5],['Шоколад з горіхами',550,8,33,52,5],['Шоколад з родзинками та горіхами',520,7,28,57,5],
+['Вафлі',520,5,25,67,5],['Печиво пісочне',470,6.5,20,69,5],['Печиво вівсяне',437,6,15,71,5],['Батончик Snickers',490,9,24,60,5],['Батончик Mars',450,4,17,70,5],['Батончик Bounty',470,3.5,26,56,5],['Пряник',350,5,6,75,5],['Морозиво пломбір',227,3.5,15,22,5],
+['Кукурудза смажена BBQ',480,7,22,62,6],['Кукурудза смажена солона',490,7,24,60,6],['Сухарики житні',420,12,17,55,6],['Сухарики пшеничні зі смаком',407,11,13,65,6],['Арахіс смажений солоний',600,26,50,13,6],['Мигдаль',579,21,50,22,6],['Фундук',628,15,61,17,6],['Насіння соняшнику смажене',580,20,53,10,6],['Попкорн',375,11,4,74,6],
+['Газована вода солодка',42,0,0,10.5,7],['Сік яблучний',46,0.5,0.1,11,7],['Сік апельсиновий',45,0.7,0.2,10,7],['Кола Zero (дієтична, без цукру)',0,0,0,0,7],['Кава чорна без цукру',2,0.2,0,0,7],['Кава з молоком без цукру',30,1.5,1.5,2.5,7],['Чай без цукру',1,0,0,0.2,7],['Чай з цукром',20,0,0,5,7],['Ряжанка 4%',67,2.8,4,4.2,7],['Кефір 2.5%',53,2.9,2.5,4,7],['Енергетик',45,0,0,11,7],
+['Куряче філе сире',110,23,1.2,0,0],['Куряче стегно з шкірою запечене',230,18,17,0,0],['Яловичина сира',187,18.9,12.4,0,0],['Свинина шия смажена',320,22,25,0,0],['Фарш домашній смажений',280,22,21,0,0],
+['Рис сухий',340,7,0.6,78,1],['Гречка суха',313,12.6,3.3,62,1],['Макарони сухі',350,12,1.5,72,1],['Картопля смажена',190,2.8,9.5,23,1],['Картопля фрі',312,3.4,15,41,1],['Хліб чорний',210,6.5,1,40,1],
+['Творог 0%',71,16,0.1,1.3,2],['Творог 9%',185,16,9,2,2],['Сир моцарела',280,22,22,2,2],['Сир плавлений',270,14,20,6,2],
+['Цибуля',41,1.4,0,8.2,3],['Перець болгарський',27,1.3,0,5.3,3],['Броколі',34,2.8,0.4,7,3],['Авокадо',160,2,15,9,3],['Гриби печериці',27,4.3,1,0.1,3],
+['Соус Цезар',430,3,45,5,4],['Соус часниковий',400,1,40,8,4],['Соус BBQ',150,1,0.5,35,4],['Гірчиця',66,4,4,5,4]
+];
+var CATS=['М’ясо та яйця','Крупи та хліб','Молочне','Овочі та фрукти','Соуси та олії','Солодощі','Снеки','Напої','Готові страви','Супи','Випічка та десерти','Фастфуд','Риба та морепродукти','Мої'];
+var NEWF=[
+['М’ясо та яйця','Яйце варене,155,12.6,10.6,1.1;Яєчня,196,13.6,15,0.8;Омлет,184,9.6,15.4,2.1;Яйце перепелине,158,13,11,0.6;Куряча відбивна смажена,220,25,12,5;Куряче філе запечене,150,29,3.5,0;Курка смажена,230,22,15,1;Куряча печінка смажена,190,21,10,3;Індичка варена,135,25,3.5,0;Свинина запечена,290,24,22,0;Свинячі ребра,300,20,24,0;Шашлик зі свинини,280,22,21,0.5;Шашлик з курки,175,24,8,1;Ковбаса варена,257,12,23,1.5;Ковбаса сирокопчена,440,24,38,2;Сардельки,270,11,25,1.5;Шинка,145,18,8,0.5;Бекон смажений,540,37,42,1.4;Салямі,450,22,40,1.5;Яловичий стейк,250,27,15,0;Яловичий гуляш,160,17,9,3;Печінка яловича тушкована,130,20,4,4;Ягнятина запечена,250,25,16,0;Фарш курячий смажений,200,20,13,0.5;Котлета домашня смажена,250,14,17,11;Котлета по-київськи,270,15,18,12;Тефтелі в соусі,170,10,10,10;Бефстроганов,190,15,13,4;Рулька запечена,330,20,28,0;Холодець,125,14,7,0.5'],
+['Крупи та хліб','Манна каша на молоці,100,3,3,16;Перловка варена,109,3,0.4,22;Пшоняна каша,120,3.6,1,23;Вівсянка на молоці,105,4,3,16;Горохова каша,130,7,1,23;Кускус варений,112,3.8,0.2,23;Булгур варений,83,3,0.2,19;Картопляне пюре,106,2,4,16;Картопля запечена,93,2.5,0.1,21;Деруни,215,5,13,22;Вареники з картоплею,180,5,3.5,33;Вареники з сиром,210,11,6,30;Вареники з вишнями,170,4,2,35;Пельмені варені,245,12,13,21;Локшина варена,137,4.5,1.2,27;Багет,270,9,1.5,55;Батон,262,7.5,2.9,51;Хлібці житні,295,10,2,57;Гранола,450,10,18,62;Мюслі,360,9,6,70;Кукурудзяні пластівці,370,7,0.8,84;Тортилья,300,8,7,50;Кукурудза варена,123,4.1,2.3,22.5;Пампушки,290,8,5,52'],
+['Молочне','Йогурт фруктовий,90,3.5,2.5,13;Йогурт натуральний,60,4,2.5,4.5;Сир Гауда,356,25,27,2;Сир Чеддер,403,25,33,1.3;Сир Пармезан,392,33,28,0;Сир Фета,264,14,21,4;Бринза,260,18,20,0;Сулугуні,290,20,22,0;Сир Камамбер,300,20,24,0.5;Рікота,174,11,13,3;Сметана 10%,118,3,10,3.2;Вершки 10%,118,3,10,4;Молоко 3.2%,60,3,3.2,4.7;Сирники смажені,230,14,11,20;Какао на молоці,80,3,3,11;Молочний коктейль,105,3,3,16;Згущене молоко,320,7,8.5,56;Сирна запіканка,180,15,8,12'],
+['Овочі та фрукти','Капуста тушкована,60,1.5,3,6;Квашена капуста,25,1.1,0.1,3.5;Цвітна капуста варена,30,2.5,0.4,4;Кабачок смажений,110,1.5,8,7;Баклажан смажений,150,1.5,12,8;Буряк варений,49,1.8,0.1,10;Гарбуз запечений,40,1,0.1,9;Зелений горошок консервований,55,3.5,0.2,9;Кукурудза консервована,100,2.9,1.5,19;Квасоля консервована,95,6.6,0.3,16;Нут варений,164,8.9,2.6,27;Сочевиця варена,116,9,0.4,20;Оливки,115,0.8,11,6;Морква по-корейськи,135,1.5,10,10;Шпинат,23,2.9,0.4,3.6;Груша,57,0.4,0.3,15;Апельсин,47,0.9,0.1,12;Мандарин,53,0.8,0.3,13;Виноград,69,0.7,0.2,18;Полуниця,33,0.7,0.3,8;Кавун,30,0.6,0.2,7.5;Персик,45,0.9,0.1,11;Ківі,61,1.1,0.5,15;Ананас,50,0.5,0.1,13;Лимон,29,1.1,0.3,9;Родзинки,299,3,0.5,79;Курага,241,3.4,0.5,63;Фініки,282,2.5,0.4,75'],
+['Соуси та олії','Олія оливкова,884,0,100,0;Соус тартар,380,1.5,38,6;Сирний соус,300,6,26,9;Солодкий соус чилі,180,0.5,0.3,44;Соєвий соус,53,8,0.1,5;Соус теріякі,89,5.9,0,15.6;Томатна паста,80,4.8,0.5,16;Томатний соус,50,1.5,1,9;Песто,460,5,46,6;Гуакамоле,140,2,12,8;Хумус,177,8,10,14;Хрін,56,2.5,0.4,10;Мед,329,0.8,0,81;Джем,260,0.4,0.1,65;Арахісова паста,590,25,50,20;Шоколадна паста,540,6,31,58;Кленовий сироп,260,0,0,67;Цукор,399,0,0,100;Сало,770,2,89,0;Соус бешамель,120,3,8,9;Соус болоньєзе,95,6,5,6'],
+['Снеки','Чіпси кукурудзяні,490,6,25,62'],
+['Напої','Капучино,45,2.3,2.3,4;Лате,54,2.8,2.8,4.5;Компот,40,0.2,0,10;Морс,45,0.2,0,11;Узвар,30,0.2,0,7.5;Квас,27,0.2,0,5.6;Пиво світле,43,0.5,0,3.6;Томатний сік,18,0.8,0.1,3.5;Ягідний смузі,70,1,0.5,16;Холодний чай солодкий,30,0,0,7.5;Спортивний напій,24,0,0,6;Мінеральна вода,0,0,0,0;Вівсяне молоко,45,1,1.5,7;Мигдалеве молоко,24,0.9,1.1,3'],
+['Супи','Борщ,49,2.2,2.2,5.5;Зелений борщ,45,2.5,2.5,3.5;Курячий суп з локшиною,40,3,1.5,4;Гороховий суп,66,4.4,2,8;Грибний суп,40,1.5,2,4;Харчо,88,5,5,5;Солянка м’ясна,85,6,5.5,3;Уха,45,5,1.5,2.5;Окрошка на кефірі,60,3,3,5;Рассольник,55,2,2.5,6;Квасолевий суп,70,4,1.7,10;Грибний крем-суп,85,2,6,6;Томатний суп,45,1.2,2,6;Суп з фрикадельками,55,4,2.5,5;Гарбузовий крем-суп,55,1.2,3,6;Шурпа,85,5,5,5;Гаспачо,40,1,2,4.5;Курячий бульйон,15,2,0.5,0.3;Місо-суп,35,2.5,1,4;Рамен,95,5,3.5,11'],
+['Готові страви','Плов зі свининою,190,8,9,20;Плов курячий,150,9,5,18;Макарони з сиром,190,8,7,24;Макарони по-флотськи,190,10,7,22;Спагеті болоньєзе,150,7,5,18;Карбонара,200,8,11,16;Лазанья,165,8,8,15;Різотто грибне,150,3.5,6,20;Млинці,233,6,12,26;Оладки,235,6,9,33;Панкейки,227,6.4,9,28;Салат Олів’є,200,5.5,16,8;Салат Цезар,170,9,12,6;Грецький салат,105,3.5,8.5,4.5;Оселедець під шубою,180,5,13,10;Вінегрет,90,1.5,6,8;Салат з капусти й огірків,70,1.2,5,5;Салат з тунцем,120,10,7,3;Капрезе,190,10,15,4;Фруктовий салат,65,0.8,0.2,16;Салат з крабових паличок,160,5,12,8;Лечо,60,1.5,3,7;Ікра кабачкова,85,1.5,6,6;Ікра баклажанна,95,1.5,7,6;Шакшука,110,6,7,5;Фалафель,330,13,18,32;Картопля по-селянськи,140,2.5,6.5,19;Тушкована картопля з м’ясом,120,7,6,10;Голубці,100,6,5,8;Фарширований перець,105,6,4.5,10;Курча тапака,230,22,15,1;Курка тандурі,165,22,7,3;Курка тушкована з овочами,120,13,5,5;Хачапурі,290,12,15,27;Хінкалі,215,11,10,20;Манти,190,9,8,21;Самса,280,10,15,25;Лагман,105,5,3,14;Чахохбілі,130,13,8,3;Люля-кебаб,240,17,18,2;Кіш,250,8,17,18;Бігос,120,6,8,5;Гречка з м’ясом,140,8,6,14;Рис з овочами,120,3,3,20;Сендвіч з шинкою і сиром,250,12,12,24;Грінки з часником,320,8,16,38;Запіканка картопляна з фаршем,130,6.5,6,12'],
+['Випічка та десерти','Круасан,406,8,21,46;Булочка з корицею,340,6,11,54;Пончик,360,6,18,44;Яблучний пиріг,240,3,10,35;Пиріжок з капустою,235,5,9,34;Пиріжок з м’ясом смажений,270,9,14,28;Пиріжок з вишнями,255,4,9,39;Шарлотка,205,3.8,6.5,32;Чізкейк,320,6,22,26;Тірамісу,290,5,18,28;Медовик,380,5,18,50;Наполеон,420,5,25,44;Брауні,405,5,20,52;Еклер з кремом,330,5,20,33;Кекс,380,5,16,54;Мафін,390,6,18,53;Безе,360,5,0,88;Зефір,320,0.8,0,80;Мармелад,320,0.4,0,79;Халва,520,12,30,52;Цукерки шоколадні,515,5,30,57;Карамельні цукерки,380,0,0,96;Твікс,495,4.5,24,65;Печиво Оріо,475,4.5,20,69;Крекер,430,9,13,68;Сушки,340,11,1.5,70;Желе фруктове,60,1,0,14;Пудинг,110,3,3,19;Пахлава,430,7,24,48;Штрудель яблучний,250,3,9,40;Ватрушка з сиром,290,9,11,38;Злаковий батончик,390,6,12,64;Протеїновий батончик,370,30,12,32'],
+['Фастфуд','Гамбургер,265,13,12,25;Чизбургер,285,14,15,24;Курячий бургер,250,13,12,23;Хот-дог,245,10,15,18;Шаурма з куркою,215,11,10,20;Донер кебаб,215,12,11,17;Піца Маргарита,255,11,10,29;Піца з пепероні,280,12,14,28;Бурито,190,8,7,24;Тако,210,9,12,15;Кесадилья,250,11,13,23;Курячі нагетси,270,15,16,17;Курячі крильця смажені,290,24,21,0;Чебурек,290,10,18,22'],
+['Риба та морепродукти','Смажена риба,190,16,11,7;Тріска запечена,100,22,1,0;Хек запечений,86,17,2.2,0;Форель запечена,150,21,7,0;Щука запечена,110,19,3,2;Копчена скумбрія,220,24,14,0;Оселедець солоний,220,18,17,0;Лосось слабосолений,200,22,12,0;Шпроти в олії,363,17,32,0;Рибні котлети,160,13,7,11;Рибні палички,220,11,11,20;Креветки варені,100,22,1,0;Кальмар варений,110,18,2,2;Крабові палички,95,5.5,1,15;Мідії,86,12,2,4;Червона ікра,260,31,16,0.7;Суші ролл Філадельфія,160,6,6,20;Макі-ролл,130,4.5,1,26']
+];
+var BCAT=[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,3,4,4,2,4,4,7,6,5];
+var S=load();
+migrate();
+migrate3();
+var curCat='',statP=7;
+function migrate(){
+  if(S.v2)return;
+  function has(n){return S.foods.filter(function(x){return x.n===n})[0]}
+  BASE.forEach(function(b,i){var f=has(b[0]);if(f){if(!f.cat)f.cat=CATS[BCAT[i]]}else S.foods.push({id:uid(),n:b[0],k:b[1],p:b[2],f:b[3],c:b[4],cat:CATS[BCAT[i]]})});
+  EXTRA.forEach(function(b){if(!has(b[0]))S.foods.push({id:uid(),n:b[0],k:b[1],p:b[2],f:b[3],c:b[4],cat:CATS[b[5]]})});
+  S.foods.forEach(function(f){if(!f.cat)f.cat='Мої'});
+  S.v2=true;save();
+}
+var sel=null, dishIngs=[], editDish=null, curDate=today();
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){var d=new Date();return fmtD(d)}
+function fmtD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function r1(n){return Math.round(n*10)/10}
+function r0(n){return Math.round(n)}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:NaN}
+function defaults(){return{goal:2000,buffer:150,foods:BASE.map(function(b){return{id:uid(),n:b[0],k:b[1],p:b[2],f:b[3],c:b[4]}}),dishes:[],days:{}}}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){var d=defaults();o.goal=isFinite(o.goal)?o.goal:d.goal;o.buffer=isFinite(o.buffer)?o.buffer:d.buffer;o.foods=Array.isArray(o.foods)?o.foods:d.foods;o.dishes=Array.isArray(o.dishes)?o.dishes:[];o.days=o.days&&typeof o.days==='object'?o.days:{};return o}}}catch(e){}
+  return defaults();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+
+/* modal */
+function ask(title,opts){
+  opts=opts||{};
+  return new Promise(function(res){
+    var m=$('modal');$('mt').textContent=title;
+    var b=$('mb');b.innerHTML='';var inp=null;
+    if(opts.input){inp=document.createElement('input');inp.type='number';inp.inputMode='decimal';inp.value=opts.value||'';b.appendChild(inp)}
+    else if(opts.text){b.textContent=opts.text}
+    $('myes').textContent=opts.ok||'Ок';
+    $('myes').className='sm'+(opts.danger?' dng':'');
+    m.classList.add('on');
+    if(inp){inp.focus();inp.select()}
+    function done(v){m.classList.remove('on');$('myes').onclick=null;$('mno').onclick=null;res(v)}
+    $('myes').onclick=function(){done(inp?inp.value:true)};
+    $('mno').onclick=function(){done(null)};
+    if(inp)inp.onkeydown=function(e){if(e.key==='Enter')done(inp.value)};
+  });
+}
+
+/* food lookup */
+function allItems(){
+  var a=S.foods.map(function(f){return{type:'food',id:f.id,n:f.n,k:f.k,p:f.p,f:f.f,c:f.c,cat:f.cat||'Мої'}});
+  S.dishes.forEach(function(d){var t=dishTotals(d);a.push({type:'dish',id:d.id,n:d.n,k:t.k100,p:t.p100,f:t.f100,c:t.c100,total:t.w,cat:'Страви'})});
+  return a;
+}
+function dishTotals(d){
+  var w=0,k=0,p=0,f=0,c=0;
+  d.ings.forEach(function(i){var m=i.g/100;w+=i.g;k+=i.k*m;p+=i.p*m;f+=i.f*m;c+=i.c*m});
+  var q=w>0?100/w:0;
+  return{w:w,k:k,p:p,f:f,c:c,k100:k*q,p100:p*q,f100:f*q,c100:c*q};
+}
+function calc(e){var m=e.g/100;return{k:e.k*m,p:e.p*m,f:e.f*m,c:e.c*m}}
+
+/* header */
+function dayList(){return S.days[curDate]||[]}
+function render(){
+  $('goal').value=S.goal;$('buf').value=S.buffer;
+  var L=dayList(),tk=0,tp=0,tf=0,tc=0,tw=0;
+  L.forEach(function(e){var c=calc(e);tk+=c.k;tp+=c.p;tf+=c.f;tc+=c.c;tw+=e.g});
+  $('eaten').textContent=r0(tk);
+  $('mp').textContent=r1(tp);$('mf').textContent=r1(tf);$('mc').textContent=r1(tc);$('mw').textContent=r0(tw);
+  var goal=S.goal,lim=S.goal+S.buffer,max=Math.max(lim,tk,1)*1.0;
+  var scale=Math.max(lim,tk);if(scale<=0)scale=1;
+  $('fill').style.width=Math.min(100,tk/scale*100)+'%';
+  $('mark').style.left=(goal/scale*100)+'%';
+  var col,txt;
+  if(tk<=goal){col='var(--ok)';txt='В нормі'}
+  else if(tk<=lim){col='var(--warn)';txt='У межах буферу'}
+  else{col='var(--bad)';txt='Перевищено'}
+  $('fill').style.background=col;$('status').style.color=col;$('status').textContent=txt;
+  var l;
+  if(tk<=goal)l='Лишилось до цілі: '+r0(goal-tk)+' ккал. До межі буферу: '+r0(lim-tk)+' ккал.';
+  else if(tk<=lim)l='Ціль перевищено на '+r0(tk-goal)+' ккал. До межі буферу: '+r0(lim-tk)+' ккал.';
+  else l='Межу (ціль + буфер) перевищено на '+r0(tk-lim)+' ккал.';
+  $('left').textContent=l;
+  $('date').value=curDate;
+  renderLog(L);
+  renderNote();renderRecent();renderFav();
+  renderStats();
+}
+function renderLog(L){
+  var box=$('log');
+  if(!L.length){box.innerHTML='<div class="empty">Записів за цей день немає.</div>';return}
+  box.innerHTML=L.map(function(e){
+    var c=calc(e);
+    return '<div class="item"><div class="t"><b>'+esc(e.n)+'</b><small>'+r0(c.k)+' ккал · Б '+r1(c.p)+' · Ж '+r1(c.f)+' · В '+r1(c.c)+'</small></div><div class="acts"><input class="gin" type="number" inputmode="decimal" min="1" step="any" value="'+r1(e.g)+'" data-gi="'+e.id+'" aria-label="Вага, г"><span style="color:var(--mut)">г</span><button class="dng sm" data-del="'+e.id+'">✕</button></div></div>';
+  }).join('');
+}
+$('log').addEventListener('click',function(ev){
+  var t=ev.target,ed=t.getAttribute('data-ed'),del=t.getAttribute('data-del');
+  var L=S.days[curDate]||[];
+  if(ed){
+    var e=L.filter(function(x){return x.id===ed})[0];if(!e)return;
+    ask('Нова вага для «'+e.n+'», г',{input:true,value:e.g,ok:'Зберегти'}).then(function(v){
+      if(v===null)return;var g=num(v);if(!(g>0))return;e.g=g;save();render();
+    });
+  }
+  if(del){S.days[curDate]=L.filter(function(x){return x.id!==del});save();render()}
+});
+$('clearDay').onclick=function(){
+  if(!dayList().length)return;
+  ask('Очистити день?',{text:'Усі записи за '+curDate+' буде видалено.',ok:'Очистити',danger:true}).then(function(v){
+    if(v){delete S.days[curDate];save();render()}
+  });
+};
+
+/* settings */
+$('goal').oninput=function(){var n=num(this.value);if(isFinite(n)){S.goal=n;save();render2()}};
+$('buf').oninput=function(){var n=num(this.value);if(isFinite(n)){S.buffer=n;save();render2()}};
+function render2(){var a=document.activeElement;var g=$('goal').value,b=$('buf').value;render();$('goal').value=g;$('buf').value=b}
+
+/* day nav */
+function shift(n){var p=curDate.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+n);curDate=fmtD(d);render()}
+$('prevD').onclick=function(){shift(-1)};
+$('nextD').onclick=function(){shift(1)};
+$('today').onclick=function(){curDate=today();render()};
+$('date').onchange=function(){if(this.value){curDate=this.value;render()}};
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+    ['add','dishes','photo','stats','data'].forEach(function(t){$('tab-'+t).classList.toggle('hide',t!==b.getAttribute('data-tab'))});
+    if(b.getAttribute('data-tab')==='dishes')fillSelect();
+    if(b.getAttribute('data-tab')==='data')renderFoods();
+    if(b.getAttribute('data-tab')==='stats')renderStats();
+  };
+});
+
+/* search + add */
+function showRes(){
+  var q=$('q').value.trim().toLowerCase();
+  showCats();
+  var items=allItems().filter(function(i){return (!curCat||i.cat===curCat)&&(!q||i.n.toLowerCase().indexOf(q)>-1)});
+  items.sort(function(a,b){return a.n.localeCompare(b.n,'uk')});
+  var box=$('res');
+  if(!items.length){box.innerHTML='<div><small>Нічого не знайдено</small></div>';return}
+  box.innerHTML=items.slice(0,60).map(function(i){
+    return '<div data-id="'+i.id+'" class="'+(sel&&sel.id===i.id?'sel':'')+'"><b>'+esc(i.n)+'</b>'+(i.type==='dish'?' <small>(страва)</small>':'')+'<br><small>'+r0(i.k)+' ккал · Б '+r1(i.p)+' · Ж '+r1(i.f)+' · В '+r1(i.c)+' на 100 г</small></div>';
+  }).join('');
+}
+$('q').oninput=showRes;
+$('res').addEventListener('click',function(ev){
+  var d=ev.target.closest('[data-id]');if(!d)return;
+  sel=allItems().filter(function(i){return i.id===d.getAttribute('data-id')})[0]||null;
+  if(sel&&sel.type==='dish'&&!$('gr').value)$('gr').value=r1(sel.total);
+  showRes();prev();$('gr').focus();
+});
+function prev(){
+  var p=$('prev');
+  if(!sel){p.textContent='Обери позицію зі списку і введи вагу.';return}
+  var g=num($('gr').value);
+  if(!(g>0)){p.textContent=sel.n+' на 100 г: '+r0(sel.k)+' ккал, Б '+r1(sel.p)+', Ж '+r1(sel.f)+', В '+r1(sel.c)+'. Введи вагу в грамах.';return}
+  var c=calc({g:g,k:sel.k,p:sel.p,f:sel.f,c:sel.c});
+  p.textContent=sel.n+', '+r1(g)+' г: '+r0(c.k)+' ккал, Б '+r1(c.p)+' г, Ж '+r1(c.f)+' г, В '+r1(c.c)+' г';
+}
+$('gr').oninput=prev;
+function pushEntry(e){
+  if(!S.days[curDate])S.days[curDate]=[];
+  S.days[curDate].push(e);save();render();
+}
+$('addBtn').onclick=function(){
+  if(!sel){$('prev').textContent='Спочатку обери позицію зі списку.';return}
+  var g=num($('gr').value);
+  if(!(g>0)){$('prev').textContent='Введи вагу порції більше нуля.';return}
+  pushEntry({id:uid(),n:sel.n,g:g,k:sel.k,p:sel.p,f:sel.f,c:sel.c});
+  $('gr').value='';$('prev').textContent='Додано: '+sel.n+'.';
+};
+$('customBtn').onclick=function(){
+  var n=$('cn').value.trim(),g=num($('cg').value),k=num($('ck').value),p=num($('cp').value||0),f=num($('cf').value||0),c=num($('cc').value||0);
+  if(!n||!(g>0)||!isFinite(k)||!isFinite(p)||!isFinite(f)||!isFinite(c)){ask('Перевір поля',{text:'Потрібні назва, вага більше нуля і ккал на 100 г. БЖУ можна лишити порожнім.',ok:'Ок'});return}
+  if($('csave').checked)S.foods.push({id:uid(),n:n,k:k,p:p,f:f,c:c,cat:'Мої'});
+  pushEntry({id:uid(),n:n,g:g,k:k,p:p,f:f,c:c});
+  ['cn','cg','ck','cp','cf','cc'].forEach(function(i){$(i).value=''});
+  showRes();
+};
+
+/* dishes */
+function fillSelect(){
+  var s=$('di'),v=s.value;
+  var fs=S.foods.slice().sort(function(a,b){return a.n.localeCompare(b.n,'uk')});
+  s.innerHTML=fs.map(function(f){return '<option value="'+f.id+'">'+esc(f.n)+'</option>'}).join('');
+  if(v)s.value=v;
+  renderDish();renderDishList();
+}
+function renderDish(){
+  $('dishTitle').textContent=editDish?'Редагування страви':'Нова страва';
+  var box=$('dIngs');
+  if(!dishIngs.length){box.innerHTML='';$('dSum').textContent='Додай інгредієнти.';return}
+  box.innerHTML=dishIngs.map(function(i,ix){
+    var c=calc(i);
+    return '<div class="item"><div class="t"><b>'+esc(i.n)+'</b><small>'+r1(i.g)+' г · '+r0(c.k)+' ккал</small></div><div class="acts"><button class="dng sm" data-rm="'+ix+'">✕</button></div></div>';
+  }).join('');
+  var t=dishTotals({ings:dishIngs});
+  $('dSum').innerHTML='Вага страви: <b>'+r1(t.w)+' г</b><br>Всього: '+r0(t.k)+' ккал, Б '+r1(t.p)+', Ж '+r1(t.f)+', В '+r1(t.c)+'<br>На 100 г: '+r0(t.k100)+' ккал, Б '+r1(t.p100)+', Ж '+r1(t.f100)+', В '+r1(t.c100);
+}
+$('dIngs').addEventListener('click',function(ev){var r=ev.target.getAttribute('data-rm');if(r!==null){dishIngs.splice(+r,1);renderDish()}});
+$('dAdd').onclick=function(){
+  var f=S.foods.filter(function(x){return x.id===$('di').value})[0],g=num($('dg').value);
+  if(!f||!(g>0))return;
+  dishIngs.push({n:f.n,g:g,k:f.k,p:f.p,f:f.f,c:f.c});$('dg').value='';renderDish();
+};
+$('dReset').onclick=function(){dishIngs=[];editDish=null;$('dn').value='';renderDish()};
+$('dSave').onclick=function(){
+  var n=$('dn').value.trim();
+  if(!n||!dishIngs.length){ask('Не вистачає даних',{text:'Потрібна назва і хоча б один інгредієнт.',ok:'Ок'});return}
+  if(editDish){var d=S.dishes.filter(function(x){return x.id===editDish})[0];if(d){d.n=n;d.ings=dishIngs.slice()}}
+  else S.dishes.push({id:uid(),n:n,ings:dishIngs.slice()});
+  save();dishIngs=[];editDish=null;$('dn').value='';renderDish();renderDishList();showRes();
+};
+function renderDishList(){
+  var box=$('dList');
+  if(!S.dishes.length){box.innerHTML='<div class="empty">Страв поки немає.</div>';return}
+  box.innerHTML=S.dishes.map(function(d){
+    var t=dishTotals(d);
+    return '<div class="item"><div class="t"><b>'+esc(d.n)+'</b><small>'+r1(t.w)+' г · '+r0(t.k)+' ккал всього · '+r0(t.k100)+' ккал / 100 г</small></div><div class="acts"><button class="sec sm" data-dc="'+d.id+'">Копія</button><button class="sec sm" data-de="'+d.id+'">Змінити</button><button class="dng sm" data-dd="'+d.id+'">✕</button></div></div>';
+  }).join('');
+}
+$('dList').addEventListener('click',function(ev){
+  var e=ev.target.getAttribute('data-de'),x=ev.target.getAttribute('data-dd');
+  if(e){var d=S.dishes.filter(function(z){return z.id===e})[0];if(d){editDish=d.id;$('dn').value=d.n;dishIngs=d.ings.map(function(i){return Object.assign({},i)});renderDish();window.scrollTo({top:0,behavior:'smooth'})}}
+  if(x){ask('Видалити страву?',{text:'Страва зникне зі списку. Записи в історії не зміняться.',ok:'Видалити',danger:true}).then(function(v){if(v){S.dishes=S.dishes.filter(function(z){return z.id!==x});save();renderDishList();showRes()}})}
+});
+
+/* foods list */
+function renderFoods(){
+  var fs=S.foods.slice().sort(function(a,b){return a.n.localeCompare(b.n,'uk')});
+  $('fList').innerHTML=fs.map(function(f){
+    return '<div class="item"><div class="t"><b>'+esc(f.n)+'</b><small>'+r0(f.k)+' ккал · Б '+r1(f.p)+' · Ж '+r1(f.f)+' · В '+r1(f.c)+' на 100 г</small></div><div class="acts"><button class="sec sm" data-fe="'+f.id+'">Змінити</button><button class="dng sm" data-fd="'+f.id+'">✕</button></div></div>';
+  }).join('')||'<div class="empty">Порожньо.</div>';
+}
+$('fList').addEventListener('click',function(ev){
+  var id=ev.target.getAttribute('data-fd');if(!id)return;
+  S.foods=S.foods.filter(function(f){return f.id!==id});if(sel&&sel.id===id)sel=null;save();renderFoods();showRes();
+});
+
+/* export / import */
+$('exp').onclick=function(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kcal-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+};
+$('impBtn').onclick=function(){$('impFile').click()};
+$('impFile').onchange=function(){
+  var f=this.files[0];if(!f)return;var inp=this;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var o=JSON.parse(rd.result);
+      if(!o||typeof o!=='object'||!Array.isArray(o.foods)||typeof o.days!=='object')throw 0;
+      ask('Замінити поточні дані?',{text:'Усі теперішні дані буде замінено файлом.',ok:'Імпортувати',danger:true}).then(function(v){
+        if(!v)return;
+        var d=defaults();
+        S={goal:isFinite(o.goal)?o.goal:d.goal,buffer:isFinite(o.buffer)?o.buffer:d.buffer,foods:o.foods,dishes:Array.isArray(o.dishes)?o.dishes:[],days:o.days,notes:(o.notes&&typeof o.notes==='object')?o.notes:{}};
+        migrate();migrate3();sel=null;dishIngs=[];editDish=null;showRes();renderFoods();render();
+      });
+    }catch(e){ask('Помилка',{text:'Це не схоже на файл резервної копії.',ok:'Ок'})}
+    inp.value='';
+  };
+  rd.readAsText(f);
+};
+
+function showCats(){
+  var cs=['Усі'].concat(CATS,['Страви']);
+  $('cats').innerHTML=cs.map(function(c){var v=c==='Усі'?'':c;return '<button class="chip'+(curCat===v?' on':'')+'" data-c="'+esc(v)+'">'+esc(c)+'</button>'}).join('');
+}
+$('cats').addEventListener('click',function(ev){var c=ev.target.closest('[data-c]');if(!c)return;curCat=c.getAttribute('data-c');showRes()});
+document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){$('gr').value=b.getAttribute('data-g');prev()}});
+
+/* analytics */
+function dkey(i){var d=new Date();return fmtD(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i))}
+document.querySelectorAll('#per button').forEach(function(b){
+  b.onclick=function(){statP=+b.getAttribute('data-p');document.querySelectorAll('#per button').forEach(function(x){x.classList.toggle('on',x===b)});renderStats()};
+});
+function renderStats(){
+  if($('tab-stats').classList.contains('hide'))return;
+  var n=statP,goal=S.goal,lim=S.goal+S.buffer,rows=[];
+  for(var i=n-1;i>=0;i--){
+    var key=dkey(i),L=S.days[key]||[],t={k:0,p:0,f:0,c:0};
+    L.forEach(function(e){var c=calc(e);t.k+=c.k;t.p+=c.p;t.f+=c.f;t.c+=c.c});
+    rows.push({key:key,has:L.length>0,k:t.k,p:t.p,f:t.f,c:t.c});
+  }
+  var lg=rows.filter(function(r){return r.has}),m=lg.length;
+  var sum=function(x){return lg.reduce(function(a,r){return a+r[x]},0)};
+  var avg=m?sum('k')/m:0;
+  var ok=0,buf=0,over=0;
+  lg.forEach(function(r){if(r.k<=goal)ok++;else if(r.k<=lim)buf++;else over++});
+  var cells=[[r0(avg),'Сер. ккал / день'],[m?r1(sum('p')/m):0,'Сер. білки, г'],[m?r1(sum('f')/m):0,'Сер. жири, г'],[m?r1(sum('c')/m):0,'Сер. вуглеводи, г'],[ok,'Днів у цілі'],[buf,'Днів у буфері'],[over,'Днів перебору'],[m+' з '+n,'Днів із записами']];
+  $('stSum').innerHTML=cells.map(function(c){return '<div><b>'+c[0]+'</b><span>'+c[1]+'</span></div>'}).join('');
+  var col,title,txt;
+  if(!m){col='var(--line)';title='Немає даних';txt='За цей період немає жодного запису.'}
+  else if(avg>lim||over/m>=0.4){col='var(--bad)';title='Перебір';txt='Стабільний перебір: середнє '+r0(avg)+' ккал при межі '+lim+' ккал, днів перебору '+over+' з '+m+'.'}
+  else if(over>0||buf/m>=0.4||avg>goal){col='var(--warn)';title='Увага';txt='Є коливання: середнє '+r0(avg)+' ккал при цілі '+goal+' ккал. У буфері '+buf+' дн., перебір '+over+' дн. з '+m+'.'}
+  else{col='var(--ok)';title='Добре';txt='Стабільно в нормі: середнє '+r0(avg)+' ккал при цілі '+goal+' ккал. У цілі '+ok+' дн., у буфері '+buf+' дн. з '+m+'.'}
+  if(m){
+    var os=over/m,oks=ok/m;
+    var rk=(over===0&&oks>=0.9)?5:(over===0)?4:(os<=0.2&&avg<=lim)?3:(os<=0.5)?2:1;
+    var R=[null,['😟','Погано','var(--bad)'],['😕','Так собі','#c9783c'],['😐','Нормально','var(--warn)'],['🙂','Добре','#7aa84f'],['😄','Ідеально','var(--ok)']][rk];
+    col=R[2];title='<span style="font-size:26px;vertical-align:middle;margin-right:8px">'+R[0]+'</span>'+R[1];
+    txt='Середнє '+r0(avg)+' ккал при цілі '+goal+' (межа '+lim+'). У цілі '+ok+' дн., у буфері '+buf+' дн., перебір '+over+' дн. з '+m+' днів із записами.';
+  }
+  $('stInd').innerHTML='<div class="ind" style="border-left-color:'+col+'"><b>'+title+'</b><p>'+txt+'</p></div>';
+  var mx=Math.max(lim*1.15,1);rows.forEach(function(r){if(r.k>mx)mx=r.k*1.05});
+  var bars=rows.map(function(r){
+    var c=!r.has?'var(--line)':r.k<=goal?'var(--ok)':r.k<=lim?'var(--warn)':'var(--bad)';
+    return '<div class="col" title="'+r.key+': '+r0(r.k)+' ккал'+(S.notes&&S.notes[r.key]?' · '+esc(S.notes[r.key]):'')+'"><div class="bar2" style="height:'+(r.has?Math.max(r.k/mx*100,1):1)+'%;background:'+c+'"></div></div>';
+  }).join('');
+  var lines='<div class="ln" style="bottom:'+(goal/mx*100)+'%;border-color:var(--ok)"></div><div class="ln" style="bottom:'+(lim/mx*100)+'%;border-color:var(--warn)"></div>';
+  var lbl=rows.map(function(r,ix){var d=r.key.split('-');var show=n<=7||ix%5===0;return '<span>'+(show?d[2]+'.'+d[1]:'')+'</span>'}).join('');
+  $('stChart').innerHTML='<div class="chart">'+bars+lines+'</div><div class="lbl">'+lbl+'</div>';
+}
+
+function migrate3(){
+  if(S.v3)return;
+  var have={};S.foods.forEach(function(f){have[f.n.toLowerCase()]=1});
+  NEWF.forEach(function(g){g[1].split(';').forEach(function(s){
+    var a=s.split(',');if(a.length<5)return;
+    var n=a[0].trim(),key=n.toLowerCase();if(have[key])return;have[key]=1;
+    S.foods.push({id:uid(),n:n,k:+a[1],p:+a[2],f:+a[3],c:+a[4],cat:g[0]});
+  })});
+  S.v3=true;save();
+}
+
+/* edit selected food */
+function fillEdit(){
+  var cs=$('eCat');
+  if(!cs.options.length)cs.innerHTML=CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+  var f=sel&&sel.type==='food'?S.foods.filter(function(x){return x.id===sel.id})[0]:null;
+  $('eForm').classList.toggle('hide',!f);
+  $('eMsg').textContent=!sel?'Спочатку обери позицію зі списку.':f?'Зміни діють на нові записи. Старі записи в історії лишаються як були.':'КБЖУ страви рахується з інгредієнтів. Змінити її можна у вкладці «Мої страви».';
+  if(f){$('eN').value=f.n;$('eK').value=f.k;$('eP').value=f.p;$('eF').value=f.f;$('eC').value=f.c;cs.value=f.cat||'Мої'}
+}
+$('res').addEventListener('click',function(){fillEdit()});
+$('eSave').onclick=function(){
+  var f=sel&&sel.type==='food'?S.foods.filter(function(x){return x.id===sel.id})[0]:null;
+  var n=$('eN').value.trim(),k=num($('eK').value),p=num($('eP').value),fa=num($('eF').value),c=num($('eC').value);
+  if(!f||!n||!isFinite(k)||!isFinite(p)||!isFinite(fa)||!isFinite(c)){ask('Перевір поля',{text:'Потрібні назва і числа (не менше нуля) для ккал, білків, жирів та вуглеводів.',ok:'Ок'});return}
+  f.n=n;f.k=k;f.p=p;f.f=fa;f.c=c;f.cat=$('eCat').value;save();
+  sel=allItems().filter(function(i){return i.id===f.id})[0]||null;
+  showRes();prev();renderFoods();$('eMsg').textContent='Збережено.';
+};
+$('fList').addEventListener('click',function(ev){
+  var id=ev.target.getAttribute('data-fe');if(!id)return;
+  sel=allItems().filter(function(i){return i.id===id})[0]||null;
+  document.querySelector('[data-tab="add"]').click();
+  $('eDet').open=true;showRes();fillEdit();prev();window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* inline weight edit */
+$('log').addEventListener('change',function(ev){
+  var id=ev.target.getAttribute('data-gi');if(!id)return;
+  var e=(S.days[curDate]||[]).filter(function(x){return x.id===id})[0];if(!e)return;
+  var g=num(ev.target.value);
+  if(g>0){e.g=g;save()}
+  render();
+});
+$('log').addEventListener('focusin',function(ev){if(ev.target.getAttribute('data-gi'))ev.target.select()});
+
+/* day note */
+S.notes=S.notes||{};
+function noteGet(k){return (S.notes&&S.notes[k])||''}
+function renderNote(){$('note').value=noteGet(curDate)}
+$('note').oninput=function(){
+  S.notes=S.notes||{};
+  if(this.value.trim())S.notes[curDate]=this.value;else delete S.notes[curDate];
+  save();renderRecent();
+};
+$('tags').innerHTML=['Свято','Збився режим','Тренування','Відпочинок'].map(function(t){return '<button class="chip" data-t="'+t+'">'+t+'</button>'}).join('');
+$('tags').addEventListener('click',function(ev){
+  var t=ev.target.getAttribute('data-t');if(!t)return;
+  var cur=$('note').value.trim();
+  if(cur.toLowerCase().indexOf(t.toLowerCase())<0)$('note').value=cur?cur+', '+t:t;
+  $('note').dispatchEvent(new Event('input'));
+});
+function renderRecent(){
+  var goal=S.goal,lim=S.goal+S.buffer,h='';
+  for(var i=0;i<7;i++){
+    var k=dkey(i),L=S.days[k]||[],t=0;
+    L.forEach(function(e){t+=calc(e).k});
+    var col=!L.length?'var(--line)':t<=goal?'var(--ok)':t<=lim?'var(--warn)':'var(--bad)';
+    var d=k.split('-');
+    h+='<div class="item" data-d="'+k+'" style="cursor:pointer"><div class="t"><b>'+d[2]+'.'+d[1]+(k===curDate?' (відкрито)':'')+'</b><small>'+esc(noteGet(k))+'</small></div><div class="acts"><span>'+(L.length?r0(t)+' ккал':'—')+'</span><span class="dot" style="background:'+col+'"></span></div></div>';
+  }
+  $('recentList').innerHTML=h;
+}
+$('recentList').addEventListener('click',function(ev){var r=ev.target.closest('[data-d]');if(!r)return;curDate=r.getAttribute('data-d');render()});
+
+/* copy selected item into custom form */
+$('cCopy').onclick=function(){
+  if(!sel){ask('Немає вибраної позиції',{text:'Спочатку обери позицію зі списку вгорі.',ok:'Ок'});return}
+  $('cn').value=sel.n+' (моя)';
+  $('ck').value=r1(sel.k);$('cp').value=r1(sel.p);$('cf').value=r1(sel.f);$('cc').value=r1(sel.c);
+  $('cg').value=$('gr').value||'';
+  $('cn').focus();
+};
+
+/* dish: copy and save+add to day */
+$('dList').addEventListener('click',function(ev){
+  var id=ev.target.getAttribute('data-dc');if(!id)return;
+  var d=S.dishes.filter(function(z){return z.id===id})[0];if(!d)return;
+  editDish=null;$('dn').value=d.n+' (копія)';
+  dishIngs=d.ings.map(function(i){return Object.assign({},i)});
+  renderDish();window.scrollTo({top:0,behavior:'smooth'});
+});
+$('dAddDay').onclick=function(){
+  var n=$('dn').value.trim();
+  if(!n||!dishIngs.length){ask('Не вистачає даних',{text:'Потрібна назва і хоча б один інгредієнт.',ok:'Ок'});return}
+  var t=dishTotals({ings:dishIngs});
+  ask('Вага порції «'+n+'», г',{input:true,value:r1(t.w),ok:'Додати'}).then(function(v){
+    if(v===null)return;
+    var g=num(v);if(!(g>0))return;
+    $('dSave').onclick();
+    pushEntry({id:uid(),n:n,g:g,k:t.k100,p:t.p100,f:t.f100,c:t.c100});
+  });
+};
+
+/* photo analysis */
+var AIK='kcal_ai_v1';
+var AI={key:'',model:'gemini-2.5-flash'};
+try{var rawAI=JSON.parse(localStorage.getItem(AIK)||'{}');if(rawAI.key)AI.key=rawAI.key;if(rawAI.model)AI.model=rawAI.model}catch(e){}
+function saveAI(){try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}}
+var img={b64:''};
+function aiSt(msg,bad){var el=$('aiSt');el.textContent=msg;el.style.color=bad?'var(--warn)':'var(--mut)'}
+function aiPrompt(){
+  var c=$('aiNote').value.trim();
+  return 'Ти нутриціолог. Проаналізуй фото страви'+(c?' і врахуй коментар: «'+c+'»':'')+'. Визнач, що це за страва, орієнтовну вагу порції в грамах та середні калорії і БЖУ на 100 г. Відповідай ТІЛЬКИ валідним JSON без пояснень і без markdown, у форматі: {"name":"назва українською","weight_g":число,"kcal_100":число,"p_100":число,"f_100":число,"c_100":число,"description":"що видно на фото, 1-2 речення","note":"коротке застереження про похибку"}. Якщо вагу вказано в коментарі, використай її.';
+}
+function refreshPrompt(){$('aiPromptTxt').value=aiPrompt()}
+function aiMode(){$('aiFb').open=!AI.key}
+$('aiKey').value=AI.key;$('aiModel').value=AI.model;
+$('aiKey').oninput=function(){AI.key=this.value.trim();saveAI();aiMode()};
+$('aiModel').oninput=function(){AI.model=this.value.trim()||'gemini-2.5-flash';saveAI()};
+$('aiShow').onclick=function(){var k=$('aiKey'),h=k.type==='password';k.type=h?'text':'password';this.textContent=h?'Сховати':'Показати'};
+$('aiClear').onclick=function(){AI.key='';$('aiKey').value='';saveAI();aiMode();aiSt('Ключ видалено.')};
+$('aiNote').oninput=refreshPrompt;
+refreshPrompt();aiMode();
+
+function loadFile(f){
+  if(!f||!/^image\//.test(f.type)){aiSt('Обери файл-зображення.',true);return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,1024/Math.max(im.width,im.height));
+      var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      var url=c.toDataURL('image/jpeg',0.85);
+      img.b64=url.split(',')[1];
+      $('aiPrev').src=url;$('aiPrev').classList.remove('hide');
+      $('aiDropTxt').textContent='Фото вибрано. Натисни, щоб змінити.';
+      aiSt('Тепер натисни «Проаналізувати».');
+    };
+    im.onerror=function(){aiSt('Не вдалося прочитати фото.',true)};
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+$('drop').onclick=function(){$('aiFile').click()};
+$('aiFile').onchange=function(){loadFile(this.files[0])};
+$('drop').addEventListener('dragover',function(e){e.preventDefault();this.classList.add('over')});
+$('drop').addEventListener('dragleave',function(){this.classList.remove('over')});
+$('drop').addEventListener('drop',function(e){e.preventDefault();this.classList.remove('over');if(e.dataTransfer&&e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
+
+function calcRes(){
+  var g=num($('rG').value),k=num($('rK').value),p=num($('rP').value),f=num($('rF').value),c=num($('rC').value);
+  if(!(g>0)||!isFinite(k)){$('rPort').textContent='Введи вагу і КБЖУ.';return}
+  var m=g/100;
+  $('rPort').textContent='На порцію '+r1(g)+' г: '+r0(k*m)+' ккал, Б '+r1((isFinite(p)?p:0)*m)+' г, Ж '+r1((isFinite(f)?f:0)*m)+' г, В '+r1((isFinite(c)?c:0)*m)+' г';
+}
+['rG','rK','rP','rF','rC'].forEach(function(i){$(i).addEventListener('input',calcRes)});
+function fillResult(t){
+  var o;
+  try{var s=String(t),a=s.indexOf('{'),b=s.lastIndexOf('}');o=JSON.parse(s.substring(a,b+1))}catch(e){return false}
+  var k=num(o.kcal_100),p=num(o.p_100),f=num(o.f_100),c=num(o.c_100),g=num(o.weight_g);
+  if(!isFinite(k))return false;
+  $('rN').value=String(o.name||'Страва з фото');
+  $('rG').value=(isFinite(g)&&g>0)?r1(g):'';
+  $('rK').value=r1(k);$('rP').value=isFinite(p)?r1(p):0;$('rF').value=isFinite(f)?r1(f):0;$('rC').value=isFinite(c)?r1(c):0;
+  $('rDesc').textContent=((o.description?o.description+' ':'')+(o.note?o.note:'')).trim()||'Оцінка орієнтовна, похибка по фото може бути великою.';
+  $('aiRes').classList.remove('hide');calcRes();
+  $('aiRes').scrollIntoView({behavior:'smooth',block:'start'});
+  return true;
+}
+$('aiBtn').onclick=function(){
+  if(!AI.key){aiSt('API-ключ ще не введено. Відкрий налаштування API або скористайся резервним режимом нижче.',true);$('aiFb').open=true;return}
+  if(!img.b64){aiSt('Спочатку обери фото.',true);return}
+  aiSt('Аналізую фото...');$('aiBtn').disabled=true;
+  var body={contents:[{parts:[{text:aiPrompt()},{inline_data:{mime_type:'image/jpeg',data:img.b64}}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}};
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(AI.model)+':generateContent?key='+encodeURIComponent(AI.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(j){return{ok:r.ok,st:r.status,j:j}})})
+  .then(function(x){
+    if(!x.ok){
+      var m=(x.j&&x.j.error&&x.j.error.message)||'';
+      throw new Error(x.st===400||x.st===403?'Ключ або модель не підійшли ('+x.st+'). '+m:x.st===429?'Ліміт запитів вичерпано, спробуй пізніше.':'Помилка сервісу ('+x.st+'). '+m);
+    }
+    var t=((((x.j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||''}).join('');
+    if(!fillResult(t))throw new Error('ШІ відповів не в тому форматі. Спробуй ще раз або скористайся резервним режимом.');
+    aiSt('Готово. Перевір значення в результаті.');
+  })
+  .catch(function(e){
+    var msg=(e instanceof TypeError)?'Запит не пішов. В онлайн-версії сторінки зовнішні запити блокуються, тому прямий аналіз працює у завантаженому файлі, відкритому з комп’ютера або телефону. Скористайся резервним режимом нижче.':e.message;
+    aiSt(msg,true);$('aiFb').open=true;
+  })
+  .then(function(){$('aiBtn').disabled=false});
+};
+
+$('aiCopy').onclick=function(){
+  var ta=$('aiPromptTxt');refreshPrompt();
+  var done=function(){aiSt('Промпт скопійовано.')};
+  var fb=function(){ta.removeAttribute('readonly');ta.select();try{document.execCommand('copy');done()}catch(e){aiSt('Не вдалося скопіювати автоматично, виділи текст і скопіюй вручну.',true)}ta.setAttribute('readonly','')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,fb);else fb();
+};
+$('aiParse').onclick=function(){
+  if(!fillResult($('aiPaste').value))aiSt('Не вдалося розібрати відповідь. Потрібен JSON з полями name, weight_g, kcal_100, p_100, f_100, c_100.',true);
+  else aiSt('Відповідь розібрано. Перевір значення в результаті.');
+};
+$('aiManual').onclick=function(){
+  $('aiRes').classList.remove('hide');
+  $('rDesc').textContent='Впиши дані вручну. КБЖУ вказується на 100 г, вага — за порцію.';
+  calcRes();$('rN').focus();
+};
+function resVals(){
+  var n=$('rN').value.trim(),g=num($('rG').value),k=num($('rK').value),p=num($('rP').value),f=num($('rF').value),c=num($('rC').value);
+  if(!n||!(g>0)||!isFinite(k)||!isFinite(p)||!isFinite(f)||!isFinite(c)){ask('Перевір поля',{text:'Потрібні назва, вага більше нуля та числа для калорій і БЖУ на 100 г.',ok:'Ок'});return null}
+  return{n:n,g:g,k:k,p:p,f:f,c:c};
+}
+$('rAdd').onclick=function(){
+  var v=resVals();if(!v)return;
+  if($('rSave').checked)S.foods.push({id:uid(),n:v.n,k:v.k,p:v.p,f:v.f,c:v.c,cat:'Мої'});
+  pushEntry({id:uid(),n:v.n,g:v.g,k:v.k,p:v.p,f:v.f,c:v.c});
+  showRes();aiSt('Додано в день '+curDate+'.');
+};
+$('rForm').onclick=function(){
+  var v=resVals();if(!v)return;
+  document.querySelector('[data-tab="add"]').click();
+  $('cn').closest('details').open=true;
+  $('cn').value=v.n;$('cg').value=r1(v.g);$('ck').value=r1(v.k);$('cp').value=r1(v.p);$('cf').value=r1(v.f);$('cc').value=r1(v.c);
+  $('cn').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
+/* desktop layout, favorites, animations */
+(function(){
+  var w=document.querySelector('.wrap');
+  w.querySelector(':scope>h1').classList.add('c-head');
+  var cs=w.querySelectorAll(':scope>.card');
+  cs[0].classList.add('c-prog');cs[1].classList.add('c-macros');cs[cs.length-1].classList.add('c-hist');
+  var main=document.createElement('div');main.className='c-main';
+  var tabs=w.querySelector(':scope>.tabs');
+  w.insertBefore(main,tabs);main.appendChild(tabs);
+  ['add','dishes','photo','stats','data'].forEach(function(t){main.appendChild($('tab-'+t))});
+  var fc=document.createElement('div');fc.className='card c-fav';
+  fc.innerHTML='<h2>Швидкі дії</h2><div class="qa"><button class="sec sm" data-go="add">Додати їжу</button><button class="sec sm" data-go="photo">Фото</button><button class="sec sm" data-go="dishes">Мої страви</button><button class="sec sm" id="qaY">Копіювати попередній день</button></div><h2 style="margin-top:16px">Обрані продукти</h2><div class="favs" id="favs"></div>';
+  w.appendChild(fc);
+  $('left').insertAdjacentHTML('afterend','<div class="zones" id="zones"></div>');
+})();
+
+var favList=[];
+function animNum(el,to){
+  var from=el._v==null?0:el._v;el._v=to;
+  var tok=(el._tok||0)+1;el._tok=tok;
+  if(from===to){el.textContent=to;return}
+  var t0=performance.now(),d=450;
+  function step(t){
+    if(el._tok!==tok)return;
+    var p=Math.min(1,(t-t0)/d);
+    el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+}
+function renderFav(){
+  var cnt={};
+  Object.keys(S.days).sort().forEach(function(k){(S.days[k]||[]).forEach(function(e){var o=cnt[e.n]||(cnt[e.n]={n:e.n,c:0});o.c++;o.e=e})});
+  favList=Object.keys(cnt).map(function(n){return cnt[n]}).sort(function(a,b){return b.c-a.c}).slice(0,8);
+  $('favs').innerHTML=favList.length?favList.map(function(o,i){
+    var c=calc(o.e);
+    return '<button class="fav" data-i="'+i+'"><b>'+esc(o.n)+'</b><small>'+r1(o.e.g)+' г · '+r0(c.k)+' ккал</small></button>';
+  }).join(''):'<div class="empty" style="grid-column:1/-1">Тут з’являться продукти, які ти додаєш найчастіше. Один клік додає останню вагу.</div>';
+  var goal=S.goal,lim=S.goal+S.buffer;
+  $('zones').innerHTML='<span class="bd"><i style="background:var(--ok)"></i>Ціль до '+r0(goal)+'</span><span class="bd"><i style="background:var(--warn)"></i>Буфер до '+r0(lim)+'</span><span class="bd"><i style="background:var(--bad)"></i>Перебір понад '+r0(lim)+'</span>';
+  animNum($('eaten'),+$('eaten').textContent||0);
+}
+document.querySelector('.c-fav').addEventListener('click',function(ev){
+  var g=ev.target.closest('[data-go]');
+  if(g){document.querySelector('.tabs [data-tab="'+g.getAttribute('data-go')+'"]').click();document.querySelector('.c-main').scrollIntoView({behavior:'smooth',block:'start'});return}
+  var f=ev.target.closest('[data-i]');
+  if(f){var o=favList[+f.getAttribute('data-i')];if(o){var e=o.e;pushEntry({id:uid(),n:e.n,g:e.g,k:e.k,p:e.p,f:e.f,c:e.c})}}
+});
+$('qaY').onclick=function(){
+  var p=curDate.split('-'),pk=fmtD(new Date(+p[0],+p[1]-1,+p[2]-1)),L=S.days[pk]||[];
+  if(!L.length){ask('Немає записів',{text:'За попередній день ('+pk+') записів немає.',ok:'Ок'});return}
+  ask('Скопіювати '+L.length+' записів з '+pk+'?',{text:'Записи додадуться до дня '+curDate+'.',ok:'Копіювати'}).then(function(v){
+    if(!v)return;
+    S.days[curDate]=(S.days[curDate]||[]).concat(L.map(function(e){return Object.assign({},e,{id:uid()})}));
+    save();render();
+  });
+};
+var _pushEntry=pushEntry;
+pushEntry=function(e){
+  _pushEntry(e);
+  var it=document.querySelectorAll('#log .item');
+  if(it.length)it[it.length-1].classList.add('new');
+};
+
+showRes();render();
+})();
+</script>
+</body>
+</html>
